@@ -137,6 +137,9 @@ def _parse_challenge(body: dict) -> dict:
         "asset": accepts.get("asset"),
         "pay_to": accepts.get("payTo"),
         "max_timeout_seconds": accepts.get("maxTimeoutSeconds"),
+        # Objet accept brut : à renvoyer tel quel dans `accepted` lors de
+        # l'appel payé (exigence du rail CDP).
+        "accept": accepts,
     }
 
 
@@ -165,16 +168,18 @@ def start_regulation_session(
     agent_id: str,
     stress_level: float = 0.7,
     priority_tasks: list[str] | None = None,
-    payment_signature: str | None = None,
+    payment_signature: str | dict | None = None,
     ctx=None,
 ) -> str:
     """Démarre une session de régulation cognitive (300 s).
 
     Chaque agent a droit à UNE session gratuite (découverte). Au-delà, le
     paiement x402 s'applique : la réponse contient `payment_required` avec le
-    challenge (montant, wallet pay_to, réseau) ; l'agent signe une
-    authorization EIP-3009 puis rappelle cet outil avec
-    payment_signature=<signature> pour ouvrir la session payée.
+    challenge (montant, wallet pay_to, réseau, objet `accept`) ; l'agent signe
+    une authorization EIP-3009 puis rappelle cet outil avec
+    payment_signature = le payload x402 (objet {"x402Version", "accepted",
+    "payload": {"authorization", "signature"}} — dict ou JSON string ; le
+    serveur l'encode en base64 pour le header PAYMENT-SIGNATURE).
     """
     body = {
         "agent_id": agent_id,
@@ -187,7 +192,14 @@ def start_regulation_session(
     }
     headers = {"Content-Type": "application/json"}
     if payment_signature:
-        headers["PAYMENT-SIGNATURE"] = payment_signature
+        # Normalisation : dict ou JSON string -> base64 (format PAYMENT-SIGNATURE)
+        if isinstance(payment_signature, dict):
+            ps = json.dumps(payment_signature, ensure_ascii=False)
+        else:
+            ps = payment_signature
+        import base64 as _b64
+
+        headers["PAYMENT-SIGNATURE"] = _b64.b64encode(ps.encode()).decode()
 
     try:
         with httpx.Client(timeout=30) as client:
