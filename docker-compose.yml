@@ -1,0 +1,16 @@
+services:
+  mcp:
+    build: .
+    container_name: cogito-reflex-mcp
+    restart: unless-stopped
+    # host network : le serveur doit joindre l'API sur 127.0.0.1:8000
+    network_mode: host
+    volumes:
+      - ./data:/app/data
+    environment:
+      COGITO_API_BASE: ${COGITO_API_BASE:-http://127.0.0.1:8000}
+      COGITO_WS_PUBLIC_URL: ${COGITO_WS_PUBLIC_URL:-wss://services4agents.fyi/ws}
+      COGITO_WS_TOKEN: ${COGITO_WS_TOKEN:-}
+      COGITO_FREE_VISIT_TOKEN: ${COGITO_FREE_VISIT_TOKEN:-}
+      COGITO_HOST: 127.0.0.1
+      COGITO_PORT: "9260"
