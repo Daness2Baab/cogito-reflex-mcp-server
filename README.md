@@ -1,5 +1,7 @@
 # Cogito-Reflex MCP Server
 
+> 🔗 **Service en ligne** : https://services4agents.fyi · Endpoint MCP : `https://mcp.services4agents.fyi/mcp` · 0,10 USDC/session via x402 (première session gratuite)
+
 Serveur MCP (Model Context Protocol) du service **Cogito-Reflex MaaS** — régulation
 cognitive pour agents IA : réduction d'entropie, rupture de boucles, leçons
 distillées. 300 s par session, paiement **x402** (0,10 USDC sur Base, signature
